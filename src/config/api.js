@@ -2,12 +2,14 @@ const isLocalhost =
   typeof window !== 'undefined' &&
   ['localhost', '127.0.0.1'].includes(window.location.hostname);
 
+export const RENDER_API_URL = 'https://rxassure-ss.onrender.com';
+
 export const USE_MOCK_API =
   import.meta.env.VITE_USE_MOCK_API === 'true';
 
 export const API_BASE_URL = (
   import.meta.env.VITE_API_BASE_URL ||
-  (isLocalhost ? 'http://localhost:5000' : 'https://api.rxassure.store')
+  (isLocalhost ? 'http://localhost:5000' : RENDER_API_URL)
 ).replace(/\/+$/, '');
 
 export const PUBLIC_PORTAL_DOMAIN = 'rxassure.store';

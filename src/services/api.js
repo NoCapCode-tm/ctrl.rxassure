@@ -1,6 +1,7 @@
 import {
   API_BASE_URL,
   API_ENDPOINTS,
+  RENDER_API_URL,
   STORAGE_KEYS,
   USE_MOCK_API,
 } from '../config/api';
@@ -88,14 +89,31 @@ function notifyUnauthorized() {
   }
 }
 
+async function fetchWithRenderFallback(path, options) {
+  const headers = {
+    ...(options.headers || {}),
+    ...getAuthHeaders(),
+  };
+
+  try {
+    return await fetch(`${API_BASE_URL}${path}`, { ...options, headers });
+  } catch (networkErr) {
+    if (API_BASE_URL === 'https://api.rxassure.store') {
+      try {
+        return await fetch(`${RENDER_API_URL}${path}`, { ...options, headers });
+      } catch {
+        // Fall through to unified network error message
+      }
+    }
+    throw new Error(
+      `Unable to reach RxAssure API server (${API_BASE_URL}). Please verify the backend service is running.`,
+      { cause: networkErr },
+    );
+  }
+}
+
 async function requestJson(path, options = {}, { skipAuthRedirect = false } = {}) {
-  const response = await fetch(`${API_BASE_URL}${path}`, {
-    ...options,
-    headers: {
-      ...(options.headers || {}),
-      ...getAuthHeaders(),
-    },
-  });
+  const response = await fetchWithRenderFallback(path, options);
 
   const data = await response.json().catch(() => ({}));
 
