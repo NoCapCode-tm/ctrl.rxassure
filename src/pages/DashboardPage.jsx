@@ -105,8 +105,8 @@ export default function DashboardPage() {
   const handleCopyUrl = async (store) => {
     const url = buildPublicUrl({
       stateCode: store.stateCode || 'up',
-      city: store.city || 'agra',
-      storeSlug: store.storeSlug,
+      city: store.city || '',
+      storeSlug: store.storeSlug || '',
       withProtocol: true,
     });
     try {
@@ -421,8 +421,8 @@ export default function DashboardPage() {
                     const template = getTemplateById(store.templateId);
                     const displayUrl = buildPublicUrl({
                       stateCode: store.stateCode || 'up',
-                      city: store.city || 'agra',
-                      storeSlug: store.storeSlug,
+                      city: store.city || '',
+                      storeSlug: store.storeSlug || '',
                       withProtocol: false,
                     });
                     const rowKey = store.id || store.storeSlug;
@@ -526,8 +526,8 @@ export default function DashboardPage() {
                 const template = getTemplateById(store.templateId);
                 const displayUrl = buildPublicUrl({
                   stateCode: store.stateCode || 'up',
-                  city: store.city || 'agra',
-                  storeSlug: store.storeSlug,
+                  city: store.city || '',
+                  storeSlug: store.storeSlug || '',
                   withProtocol: false,
                 });
                 const rowKey = store.id || store.storeSlug;
