@@ -1,7 +1,14 @@
-export const USE_MOCK_API = true;
+const isLocalhost =
+  typeof window !== 'undefined' &&
+  ['localhost', '127.0.0.1'].includes(window.location.hostname);
 
-export const API_BASE_URL =
-  import.meta.env.VITE_API_BASE_URL || 'https://api.rxassure.store';
+export const USE_MOCK_API =
+  import.meta.env.VITE_USE_MOCK_API === 'true';
+
+export const API_BASE_URL = (
+  import.meta.env.VITE_API_BASE_URL ||
+  (isLocalhost ? 'http://localhost:5000' : 'https://api.rxassure.store')
+).replace(/\/+$/, '');
 
 export const PUBLIC_PORTAL_DOMAIN = 'rxassure.store';
 
@@ -9,10 +16,13 @@ export const STORAGE_KEYS = {
   TOKEN: 'rxassure_ctrl_token',
   ADMIN: 'rxassure_ctrl_admin',
   MOCK_STORES: 'rxassure_ctrl_mock_stores_v1',
+  MOCK_STOCK_PREFIX: 'rxassure_ctrl_mock_stock_v1_',
 };
 
 export const API_ENDPOINTS = {
   LOGIN: '/api/auth/login',
-  STORES: '/api/stores',
+  ME: '/api/auth/me',
+  DASHBOARD: '/api/admin/dashboard',
+  STORES: '/api/admin/stores',
   UPLOAD_IMAGE: '/api/uploads/image',
 };

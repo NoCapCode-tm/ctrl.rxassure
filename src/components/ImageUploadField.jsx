@@ -61,7 +61,7 @@ export default function ImageUploadField({
         ref={inputRef}
         id={`${id}-input`}
         type="file"
-        accept="image/jpeg,image/png,image/webp,image/heic"
+        accept="image/jpeg,image/png,image/webp"
         onChange={(e) => handleFileChange(e.target.files?.[0])}
         className="sr-only"
       />
@@ -93,7 +93,7 @@ export default function ImageUploadField({
             Drag &amp; drop image or choose file
           </p>
           <p className="mt-1 text-[11px] text-[#737373]">
-            JPG, PNG, WebP up to 5 MB • Uploads to R2 CDN (no Base64)
+            JPG, PNG, WebP up to 5 MB • Uploads to Cloudinary CDN (no Base64)
           </p>
           <div className="mt-3.5">
             <button
@@ -122,7 +122,7 @@ export default function ImageUploadField({
                 {fileMeta?.sizeLabel || 'Ready'} •{' '}
                 {uploading ? (
                   <span className="text-[#0A0A0A] font-medium">
-                    Uploading to R2 CDN...
+                    Uploading to Cloudinary...
                   </span>
                 ) : (
                   <span className="text-emerald-700 font-medium">

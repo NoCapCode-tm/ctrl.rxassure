@@ -33,52 +33,59 @@ export const WEBSITE_TEMPLATES = [
 
 export const COLOR_THEMES = [
   {
-    id: 'emerald',
-    name: 'Emerald Green',
+    id: 'clinical-emerald',
+    name: 'Clinical Emerald',
     hex: '#059669',
     softBg: '#ECFDF5',
     border: '#A7F3D0',
   },
   {
-    id: 'royal-blue',
-    name: 'Royal Blue',
-    hex: '#2563EB',
+    id: 'trust-navy',
+    name: 'Trust Navy',
+    hex: '#1D4ED8',
     softBg: '#EFF6FF',
     border: '#BFDBFE',
   },
   {
-    id: 'clinical-teal',
-    name: 'Clinical Teal',
+    id: 'sterile-teal',
+    name: 'Sterile Teal',
     hex: '#0D9488',
     softBg: '#F0FDFA',
     border: '#99F6E4',
   },
   {
-    id: 'deep-indigo',
-    name: 'Deep Indigo',
-    hex: '#4F46E5',
+    id: 'apothecary-indigo',
+    name: 'Apothecary Indigo',
+    hex: '#4338CA',
     softBg: '#EEF2FF',
     border: '#C7D2FE',
   },
   {
-    id: 'slate-charcoal',
-    name: 'Slate Charcoal',
+    id: 'warm-slate',
+    name: 'Warm Slate',
     hex: '#334155',
     softBg: '#F1F5F9',
     border: '#CBD5E1',
   },
   {
-    id: 'trust-maroon',
-    name: 'Trust Maroon',
-    hex: '#9F1239',
-    softBg: '#FFF1F2',
-    border: '#FECDD3',
+    id: 'sapphire-pharmacy',
+    name: 'Sapphire Flagship',
+    hex: '#0066FF',
+    softBg: '#EFF6FF',
+    border: '#BFDBFE',
   },
 ];
 
-export const STATE_OPTIONS = [
-  { code: 'up', name: 'Uttar Pradesh' },
-];
+const COLOR_THEME_ALIASES = {
+  emerald: 'clinical-emerald',
+  'royal-blue': 'trust-navy',
+  'clinical-teal': 'sterile-teal',
+  'deep-indigo': 'apothecary-indigo',
+  'slate-charcoal': 'warm-slate',
+  'trust-maroon': 'warm-slate',
+};
+
+export const STATE_OPTIONS = [{ code: 'up', name: 'Uttar Pradesh' }];
 
 export const UP_CITY_SUGGESTIONS = [
   'Agra',
@@ -98,5 +105,6 @@ export function getTemplateById(id) {
 }
 
 export function getColorThemeById(id) {
-  return COLOR_THEMES.find((c) => c.id === id) || COLOR_THEMES[0];
+  const canonicalId = COLOR_THEME_ALIASES[id] || id;
+  return COLOR_THEMES.find((c) => c.id === canonicalId) || COLOR_THEMES[0];
 }

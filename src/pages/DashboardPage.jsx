@@ -9,23 +9,30 @@ import {
   QrCode,
   RefreshCw,
   Search,
+  SlidersHorizontal,
   Store,
   X,
 } from 'lucide-react';
+import ManageStoreModal from '../components/ManageStoreModal';
 import QrSuccessModal from '../components/QrSuccessModal';
 import { getColorThemeById, getTemplateById } from '../constants/templates';
-import { getStores } from '../services/api';
+import { getDashboard } from '../services/api';
 import {
   buildPublicUrl,
   formatHeaderDate,
   formatSubmittedDateTime,
   getGreeting,
-  isSameCalendarDay,
-  isWithinLastNDays,
 } from '../utils/formatters';
 
 export default function DashboardPage() {
   const [stores, setStores] = useState([]);
+  const [stats, setStats] = useState({
+    totalSubmissions: 0,
+    retailCount: 0,
+    hospitalCount: 0,
+    submittedToday: 0,
+    submittedThisWeek: 0,
+  });
   const [loading, setLoading] = useState(true);
   const [refreshing, setRefreshing] = useState(false);
   const [error, setError] = useState('');
@@ -33,6 +40,7 @@ export default function DashboardPage() {
   const [typeFilter, setTypeFilter] = useState('all');
   const [copiedId, setCopiedId] = useState(null);
   const [selectedQrStore, setSelectedQrStore] = useState(null);
+  const [selectedManageStore, setSelectedManageStore] = useState(null);
   const [now, setNow] = useState(() => new Date());
 
   useEffect(() => {
@@ -48,8 +56,11 @@ export default function DashboardPage() {
     }
     setError('');
     try {
-      const data = await getStores();
-      setStores(data);
+      const data = await getDashboard({ limit: 100 });
+      setStores(data.recentSubmissions || []);
+      if (data.stats) {
+        setStats(data.stats);
+      }
     } catch (err) {
       setError(err.message || 'Unable to fetch pharmacy submissions.');
     } finally {
@@ -62,27 +73,20 @@ export default function DashboardPage() {
     loadStores(false);
   }, [loadStores]);
 
-  const kpis = useMemo(() => {
-    const total = stores.length;
-    const retailCount = stores.filter((s) => s.storeType === 'retail').length;
-    const hospitalCount = stores.filter(
-      (s) => s.storeType === 'hospital',
-    ).length;
-    const weekCount = stores.filter((s) =>
-      isWithinLastNDays(s.createdAt, 7, now),
-    ).length;
-    const todayCount = stores.filter((s) =>
-      isSameCalendarDay(s.createdAt, now),
-    ).length;
-
-    return {
-      total,
-      retailCount,
-      hospitalCount,
-      weekCount,
-      todayCount,
-    };
-  }, [stores, now]);
+  const kpis = useMemo(
+    () => ({
+      total: stats.totalSubmissions ?? stores.length,
+      retailCount:
+        stats.retailCount ??
+        stores.filter((s) => s.storeType === 'retail').length,
+      hospitalCount:
+        stats.hospitalCount ??
+        stores.filter((s) => s.storeType === 'hospital').length,
+      weekCount: stats.submittedThisWeek ?? 0,
+      todayCount: stats.submittedToday ?? 0,
+    }),
+    [stats, stores],
+  );
 
   const filteredStores = useMemo(() => {
     const q = searchQuery.trim().toLowerCase();
@@ -506,6 +510,15 @@ export default function DashboardPage() {
                             >
                               <QrCode className="w-3.5 h-3.5" />
                             </button>
+                            <button
+                              type="button"
+                              onClick={() => setSelectedManageStore(store)}
+                              className="inline-flex items-center gap-1 min-h-[34px] px-2.5 rounded-lg border border-[#E5E5E3] bg-white hover:bg-[#F3F3F2] text-xs font-medium text-[#0A0A0A] transition-colors shrink-0"
+                              title="Edit Theme, Slug & Weekly Stock"
+                            >
+                              <SlidersHorizontal className="w-3.5 h-3.5" />
+                              <span>Stock / Edit</span>
+                            </button>
                           </div>
                         </td>
 
@@ -618,6 +631,14 @@ export default function DashboardPage() {
                       >
                         <QrCode className="w-4 h-4" />
                       </button>
+                      <button
+                        type="button"
+                        onClick={() => setSelectedManageStore(store)}
+                        className="min-h-[44px] min-w-[44px] rounded-xl border border-[#E5E5E3] bg-white text-[#0A0A0A] flex items-center justify-center shrink-0"
+                        aria-label={`Manage stock and settings for ${store.storeName}`}
+                      >
+                        <SlidersHorizontal className="w-4 h-4" />
+                      </button>
                     </div>
                   </article>
                 );
@@ -631,6 +652,23 @@ export default function DashboardPage() {
         store={selectedQrStore}
         mode="preview"
         onClose={() => setSelectedQrStore(null)}
+      />
+
+      <ManageStoreModal
+        store={selectedManageStore}
+        onClose={() => setSelectedManageStore(null)}
+        onStoreUpdated={(updated) => {
+          setStores((prev) =>
+            prev.map((item) =>
+              (item.id || item._id) === (updated.id || updated._id)
+                ? { ...item, ...updated }
+                : item,
+            ),
+          );
+          setSelectedManageStore((prev) =>
+            prev ? { ...prev, ...updated } : null,
+          );
+        }}
       />
     </div>
     </>

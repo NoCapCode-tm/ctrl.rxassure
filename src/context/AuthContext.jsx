@@ -1,12 +1,13 @@
 import {
   createContext,
+  useCallback,
   useContext,
   useEffect,
   useMemo,
   useState,
 } from 'react';
-import { STORAGE_KEYS } from '../config/api';
-import { loginAdmin } from '../services/api';
+import { STORAGE_KEYS, USE_MOCK_API } from '../config/api';
+import { getCurrentAdmin, loginAdmin } from '../services/api';
 
 const AuthContext = createContext(null);
 
@@ -27,18 +28,75 @@ function readStoredAuth() {
 }
 
 export function AuthProvider({ children, isPreRendered = false }) {
-  const initial = isPreRendered ? { token: null, user: null } : readStoredAuth();
+  const initial = isPreRendered
+    ? { token: null, user: null }
+    : readStoredAuth();
   const [token, setToken] = useState(initial.token);
   const [user, setUser] = useState(initial.user);
-  const [ready, setReady] = useState(!isPreRendered);
+  const [ready, setReady] = useState(!isPreRendered && (USE_MOCK_API || !initial.token));
 
+  const logout = useCallback(() => {
+    localStorage.removeItem(STORAGE_KEYS.TOKEN);
+    localStorage.removeItem(STORAGE_KEYS.ADMIN);
+    setToken(null);
+    setUser(null);
+  }, []);
+
+  // Verify persisted JWT against /api/auth/me (and clear stale mock tokens automatically)
   useEffect(() => {
-    if (!isPreRendered) return;
-    const stored = readStoredAuth();
-    setToken(stored.token);
-    setUser(stored.user);
-    setReady(true);
-  }, [isPreRendered]);
+    const stored = isPreRendered ? readStoredAuth() : initial;
+
+    if (!stored.token) {
+      setToken(null);
+      setUser(null);
+      setReady(true);
+      return;
+    }
+
+    if (USE_MOCK_API) {
+      setToken(stored.token);
+      setUser(stored.user);
+      setReady(true);
+      return;
+    }
+
+    if (stored.token.startsWith('mock_rx_ctrl_')) {
+      logout();
+      setReady(true);
+      return;
+    }
+
+    let cancelled = false;
+    getCurrentAdmin()
+      .then((profile) => {
+        if (cancelled) return;
+        localStorage.setItem(STORAGE_KEYS.ADMIN, JSON.stringify(profile));
+        setToken(stored.token);
+        setUser(profile);
+      })
+      .catch((err) => {
+        if (cancelled) return;
+        if (err.status === 401 || err.status === 403) {
+          logout();
+        }
+      })
+      .finally(() => {
+        if (!cancelled) setReady(true);
+      });
+
+    return () => {
+      cancelled = true;
+    };
+  }, [isPreRendered, logout]);
+
+  // Automatically log out if any authenticated API call returns 401
+  useEffect(() => {
+    const onUnauthorized = () => logout();
+    window.addEventListener('rxassure:unauthorized', onUnauthorized);
+    return () => {
+      window.removeEventListener('rxassure:unauthorized', onUnauthorized);
+    };
+  }, [logout]);
 
   const login = async ({ email, password }) => {
     const result = await loginAdmin({ email, password });
@@ -47,13 +105,6 @@ export function AuthProvider({ children, isPreRendered = false }) {
     setToken(result.token);
     setUser(result.user);
     return result;
-  };
-
-  const logout = () => {
-    localStorage.removeItem(STORAGE_KEYS.TOKEN);
-    localStorage.removeItem(STORAGE_KEYS.ADMIN);
-    setToken(null);
-    setUser(null);
   };
 
   const value = useMemo(
@@ -65,7 +116,7 @@ export function AuthProvider({ children, isPreRendered = false }) {
       login,
       logout,
     }),
-    [token, user, ready],
+    [token, user, ready, logout],
   );
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;

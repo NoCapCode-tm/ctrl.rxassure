@@ -42,7 +42,7 @@ const INITIAL_FORM = {
   storeImageUrl: '',
   ownerImageUrl: '',
   templateId: 'classic-medical',
-  colorTheme: 'emerald',
+  colorTheme: 'clinical-emerald',
 };
 
 const GST_REGEX =
@@ -378,6 +378,7 @@ export default function AddPharmacyPage() {
       pharmacistRegNumber: form.pharmacistRegNumber.trim(),
       storeImageUrl: form.storeImageUrl,
       ownerImageUrl: form.ownerImageUrl,
+      pharmacistPhotoUrl: form.ownerImageUrl,
       templateId: form.templateId,
       colorTheme: form.colorTheme,
     };
@@ -387,6 +388,12 @@ export default function AddPharmacyPage() {
       const savedStore = await createStore(payload);
       setCreatedStore(savedStore);
     } catch (err) {
+      if (err.status === 409) {
+        setErrors((prev) => ({
+          ...prev,
+          storeSlug: err.message,
+        }));
+      }
       setSubmitError(err.message || 'Unable to create pharmacy record.');
     } finally {
       setSubmitting(false);
