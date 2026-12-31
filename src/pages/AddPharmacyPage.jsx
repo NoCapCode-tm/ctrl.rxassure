@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { Helmet } from 'react-helmet-async';
-import { Link, useNavigate } from 'react-router-dom';
+import { Link, useLocation, useNavigate } from 'react-router-dom';
 import {
   AlertCircle,
   Building2,
@@ -123,6 +123,8 @@ function TemplateMiniDiagram({ templateId, active }) {
 
 export default function AddPharmacyPage() {
   const navigate = useNavigate();
+  const location = useLocation();
+  const prefillDraft = location.state?.prefillDraft || null;
 
   const [form, setForm] = useState(INITIAL_FORM);
   const [slugManuallyEdited, setSlugManuallyEdited] = useState(false);
@@ -141,6 +143,36 @@ export default function AddPharmacyPage() {
   const [uploadingOwnerImage, setUploadingOwnerImage] = useState(false);
 
   const [createdStore, setCreatedStore] = useState(null);
+
+  useEffect(() => {
+    if (!prefillDraft) return;
+    const pType =
+      prefillDraft.pharmacy?.pharmacyType === 'hospital' ? 'hospital' : 'retail';
+    const storefrontUrl = prefillDraft.images?.storefrontImageUrl || '';
+    const ownerUrl = prefillDraft.images?.ownerPharmacistImageUrl || '';
+    setForm((prev) => ({
+      ...prev,
+      storeType: pType,
+      storeName: prefillDraft.pharmacy?.pharmacyName || prev.storeName,
+      city: prefillDraft.pharmacy?.city || prev.city,
+      address: prefillDraft.pharmacy?.fullAddress || prev.address,
+      registeredMobile: (prefillDraft.owner?.mobileNumber || '').slice(-10),
+      drugLicenseNumber: prefillDraft.pharmacy?.drugLicenseNumber || prev.drugLicenseNumber,
+      licenseHolderName: prefillDraft.owner?.fullName || prev.licenseHolderName,
+      storeImageUrl: storefrontUrl || prev.storeImageUrl,
+      ownerImageUrl: ownerUrl || prev.ownerImageUrl,
+      templateId: prefillDraft.requirements?.preferredTemplateId || prev.templateId,
+      colorTheme: prefillDraft.requirements?.preferredColorTheme || prev.colorTheme,
+    }));
+    if (storefrontUrl) {
+      setStoreImagePreview(storefrontUrl);
+      setStoreImageMeta({ name: 'draft-storefront.jpg', sizeLabel: 'From Draft' });
+    }
+    if (ownerUrl) {
+      setOwnerImagePreview(ownerUrl);
+      setOwnerImageMeta({ name: 'draft-owner.jpg', sizeLabel: 'From Draft' });
+    }
+  }, [prefillDraft]);
 
   useEffect(() => {
     return () => {

@@ -26,5 +26,7 @@ export const API_ENDPOINTS = {
   ME: '/api/auth/me',
   DASHBOARD: '/api/admin/dashboard',
   STORES: '/api/admin/stores',
+  DRAFT_REQUESTS: '/api/admin/draft-requests',
+  ENQUIRIES: '/api/admin/enquiries',
   UPLOAD_IMAGE: '/api/uploads/image',
 };

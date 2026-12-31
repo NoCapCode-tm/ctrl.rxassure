@@ -6,6 +6,8 @@ import ProtectedRoute from './components/ProtectedRoute';
 import { AuthProvider } from './context/AuthContext';
 import AddPharmacyPage from './pages/AddPharmacyPage';
 import DashboardPage from './pages/DashboardPage';
+import DraftRequestsPage from './pages/DraftRequestsPage';
+import EnquiriesPage from './pages/EnquiriesPage';
 import LoginPage from './pages/LoginPage';
 
 export default function App({ isPreRendered = false }) {
@@ -39,6 +41,26 @@ export default function App({ isPreRendered = false }) {
                 <ProtectedRoute>
                   <AppShell>
                     <AddPharmacyPage />
+                  </AppShell>
+                </ProtectedRoute>
+              }
+            />
+            <Route
+              path="/draft-requests"
+              element={
+                <ProtectedRoute>
+                  <AppShell>
+                    <DraftRequestsPage />
+                  </AppShell>
+                </ProtectedRoute>
+              }
+            />
+            <Route
+              path="/enquiries"
+              element={
+                <ProtectedRoute>
+                  <AppShell>
+                    <EnquiriesPage />
                   </AppShell>
                 </ProtectedRoute>
               }

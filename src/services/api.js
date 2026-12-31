@@ -454,3 +454,87 @@ export async function saveStoreStock(id, items, mode = 'replace') {
     },
   );
 }
+
+export async function getDraftRequests({
+  search = '',
+  status = 'all',
+  pharmacyType = 'all',
+  page = 1,
+  limit = 50,
+} = {}) {
+  if (USE_MOCK_API) {
+    await delay(200);
+    return {
+      stats: { total: 0, newCount: 0, inProgressCount: 0, draftSentCount: 0, convertedCount: 0 },
+      draftRequests: [],
+      pagination: { total: 0, page: 1, limit: 50, totalPages: 1 },
+    };
+  }
+
+  const params = new URLSearchParams({
+    page: String(page),
+    limit: String(limit),
+  });
+  if (search.trim()) params.set('search', search.trim());
+  if (status && status !== 'all') params.set('status', status);
+  if (pharmacyType && pharmacyType !== 'all') params.set('pharmacyType', pharmacyType);
+
+  return requestJson(`${API_ENDPOINTS.DRAFT_REQUESTS}?${params.toString()}`);
+}
+
+export async function updateDraftRequest(id, payload) {
+  if (!id) throw new Error('Draft request ID is required.');
+  if (USE_MOCK_API) {
+    await delay(200);
+    return { draftRequest: { id, ...payload } };
+  }
+  return requestJson(
+    `${API_ENDPOINTS.DRAFT_REQUESTS}/${encodeURIComponent(id)}`,
+    {
+      method: 'PATCH',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(payload),
+    },
+  );
+}
+
+export async function getEnquiries({
+  search = '',
+  status = 'all',
+  page = 1,
+  limit = 50,
+} = {}) {
+  if (USE_MOCK_API) {
+    await delay(200);
+    return {
+      stats: { total: 0, newCount: 0, contactedCount: 0, resolvedCount: 0 },
+      enquiries: [],
+      pagination: { total: 0, page: 1, limit: 50, totalPages: 1 },
+    };
+  }
+
+  const params = new URLSearchParams({
+    page: String(page),
+    limit: String(limit),
+  });
+  if (search.trim()) params.set('search', search.trim());
+  if (status && status !== 'all') params.set('status', status);
+
+  return requestJson(`${API_ENDPOINTS.ENQUIRIES}?${params.toString()}`);
+}
+
+export async function updateEnquiry(id, payload) {
+  if (!id) throw new Error('Enquiry ID is required.');
+  if (USE_MOCK_API) {
+    await delay(200);
+    return { enquiry: { id, ...payload } };
+  }
+  return requestJson(
+    `${API_ENDPOINTS.ENQUIRIES}/${encodeURIComponent(id)}`,
+    {
+      method: 'PATCH',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(payload),
+    },
+  );
+}

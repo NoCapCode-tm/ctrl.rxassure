@@ -2,9 +2,11 @@ import { useEffect, useState } from 'react';
 import { Link, NavLink, useLocation, useNavigate } from 'react-router-dom';
 import {
   ArrowUpRight,
+  FileText,
   LayoutDashboard,
   LogOut,
   Menu,
+  MessageSquare,
   Plus,
   ShieldCheck,
   Store,
@@ -26,6 +28,18 @@ const NAV_ITEMS = [
     icon: Store,
     end: false,
   },
+  {
+    label: 'Website Drafts',
+    to: '/draft-requests',
+    icon: FileText,
+    end: false,
+  },
+  {
+    label: 'Enquiries',
+    to: '/enquiries',
+    icon: MessageSquare,
+    end: false,
+  },
 ];
 
 const ROUTE_META = {
@@ -36,6 +50,14 @@ const ROUTE_META = {
   '/add-pharmacy': {
     breadcrumb: 'Add Pharmacy',
     title: 'Add Pharmacy',
+  },
+  '/draft-requests': {
+    breadcrumb: 'Website Drafts',
+    title: 'Website Draft Requests',
+  },
+  '/enquiries': {
+    breadcrumb: 'Enquiries',
+    title: 'Website Enquiries',
   },
 };
 
